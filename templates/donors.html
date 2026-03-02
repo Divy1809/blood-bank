@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donors - Blood Bank</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">BloodBank</div>
+        <ul>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="/donors" class="active">Donors</a></li>
+            <li><a href="/add">Add Donor</a></li>
+        </ul>
+    </nav>
+    <main>
+        <h1>Donors</h1>
+        <div class="filters">
+            <input type="text" id="search" placeholder="Search name or city...">
+            <select id="blood-group">
+                <option value="">All Blood Groups</option>
+                <option>A+</option><option>A-</option>
+                <option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option>
+                <option>O+</option><option>O-</option>
+            </select>
+            <button onclick="loadDonors()">Search</button>
+        </div>
+        <table id="donor-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Group</th>
+                    <th>City</th>
+                    <th>Phone</th>
+                    <th>Last Donation</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </main>
+    <script src="/static/js/main.js"></script>
+    <script>
+        function loadDonors() {
+            const search = document.getElementById('search').value;
+            const bg = document.getElementById('blood-group').value;
+            fetch(`/api/donors?search=${search}&bloodGroup=${bg}`)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.querySelector('#donor-table tbody');
+                    tbody.innerHTML = '';
+                    data.forEach(donor => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${donor.name}</td>
+                            <td>${donor.age}</td>
+                            <td>${donor.blood_group}</td>
+                            <td>${donor.city}</td>
+                            <td>${donor.phone}</td>
+                            <td>${donor.last_donation_date}</td>
+                            <td>
+                                <a href="/edit/${donor.id}">Edit</a>
+                                <button onclick="deleteDonor(${donor.id})">Delete</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                });
+        }
+        function deleteDonor(id) {
+            if(confirm('Are you sure?')) {
+                fetch(`/api/donors/${id}`, { method: 'DELETE' }).then(() => loadDonors());
+            }
+        }
+        loadDonors();
+    </script>
+</body>
+</html>

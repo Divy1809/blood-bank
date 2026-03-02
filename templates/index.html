@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Blood Bank</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">BloodBank</div>
+        <ul>
+            <li><a href="/" class="active">Dashboard</a></li>
+            <li><a href="/donors">Donors</a></li>
+            <li><a href="/add">Add Donor</a></li>
+        </ul>
+    </nav>
+    <main>
+        <h1>Dashboard</h1>
+        <div class="stats-grid">
+            <div class="card">
+                <h3>Total Donors</h3>
+                <p id="total-donors">0</p>
+            </div>
+        </div>
+        <div class="card mt-20">
+            <h3>Blood Group Distribution</h3>
+            <div id="distribution-list"></div>
+        </div>
+    </main>
+    <script src="/static/js/main.js"></script>
+    <script>
+        fetch('/api/stats').then(res => res.json()).then(data => {
+            document.getElementById('total-donors').textContent = data.totalDonors;
+            const list = document.getElementById('distribution-list');
+            data.bloodGroupDistribution.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'dist-item';
+                div.innerHTML = `<span>${item.bloodGroup}</span> <strong>${item.count}</strong>`;
+                list.appendChild(div);
+            });
+        });
+    </script>
+</body>
+</html>
